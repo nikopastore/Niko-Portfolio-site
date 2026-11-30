@@ -14,7 +14,6 @@ import {
   experiences,
   projects,
   siteConfig,
-  skillTags,
   training,
 } from "@/lib/data";
 
@@ -176,23 +175,29 @@ function trackedUrl(pathname = "/"): string {
 export async function renderHomeMarkdown(): Promise<string> {
   const posts = await getPosts();
   const recentPosts = posts.slice(0, 10);
+  const coreSkills = Array.from(
+    new Set([
+      ...projects.flatMap((project) => project.skills),
+      ...experiences.flatMap((exp) => exp.techStack ?? []),
+    ])
+  );
+  const visibleTraining = training.filter(
+    (item) => siteConfig.enableTraining && (item.iconStyle !== "discord" || siteConfig.enableDiscord)
+  );
 
   const lines: string[] = [
     `# ${siteConfig.name} — Data Engineer & AI Product Builder`,
     "",
     `> ${siteConfig.role} · ${siteConfig.location}`,
     "",
-    "Hi, I'm Niko — a data engineer who builds AI products that actually ship. Former Data Engineer at Routeware, building Snowflake warehouses and ETL pipelines. Founder of ScalePilot Labs by night, shipping AI-powered SaaS products. M.S. in Data Science from UC San Diego.",
+    "Hi, I'm Niko — a data engineer who builds AI products that actually ship. Former Data Engineer at Routeware, where I built Snowflake warehouses and ETL pipelines. Founder of ScalePilot Labs, shipping AI-powered SaaS products. M.S. in Data Science from UC San Diego.",
     "",
     `- Canonical HTML: ${siteConfig.url}`,
     `- Markdown Mirror: ${siteConfig.url}/index.md`,
     `- LLMs Directory: ${siteConfig.url}/llms.txt`,
     `- Full Knowledge Base: ${siteConfig.url}/llms-full.txt`,
     "",
-    "## Core Skills",
-    "",
-    skillTags.join(" · "),
-    "",
+    ...(coreSkills.length > 0 ? ["## Core Skills", "", coreSkills.join(" · "), ""] : []),
     "## Featured Projects",
     "",
   ];
@@ -212,21 +217,23 @@ export async function renderHomeMarkdown(): Promise<string> {
     lines.push("");
   }
 
-  lines.push("## Shipped Mobile & Consumer Apps", "");
-  for (const app of apps) {
-    lines.push(`### ${app.name} (${app.category} — ${app.platforms.join(", ")})`);
-    lines.push("");
-    lines.push(app.description);
-    if (app.url) {
-      lines.push(`- **URL:** ${app.url}`);
+  if (apps.length > 0) {
+    lines.push("## Shipped Mobile & Consumer Apps", "");
+    for (const app of apps) {
+      lines.push(`### ${app.name} (${app.category} — ${app.platforms.join(", ")})`);
+      lines.push("");
+      lines.push(app.description);
+      if (app.url) {
+        lines.push(`- **URL:** ${app.url}`);
+      }
+      lines.push(`- **Stack:** ${app.skills.join(", ")}`);
+      lines.push("");
     }
-    lines.push(`- **Stack:** ${app.skills.join(", ")}`);
-    lines.push("");
   }
 
-  if (siteConfig.enableTraining) {
+  if (visibleTraining.length > 0) {
     lines.push("## Learning & Open Knowledge", "");
-    for (const item of training) {
+    for (const item of visibleTraining) {
       const targetUrl = item.url?.startsWith("/") ? `${siteConfig.url}${item.url}` : item.url;
       lines.push(`### ${item.name} (${item.category})`);
       lines.push("");
@@ -282,7 +289,7 @@ export async function renderHomeMarkdown(): Promise<string> {
     `- **GitHub:** ${siteConfig.github}`,
     `- **LinkedIn:** ${siteConfig.linkedin}`,
     `- **X / Twitter:** ${siteConfig.twitter}`,
-    siteConfig.enableDiscord ? `- **Discord:** ${siteConfig.discord}` : "- **Discord:** coming soon",
+    ...(siteConfig.enableDiscord ? [`- **Discord:** ${siteConfig.discord}`] : []),
     ""
   );
 

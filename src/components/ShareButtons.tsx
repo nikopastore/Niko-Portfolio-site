@@ -9,7 +9,7 @@ function shareUrl(platform: SocialPlatform, url: string, title: string) {
 
   switch (platform) {
     case "x":
-      return `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`;
+      return `https://x.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`;
     case "linkedin":
       return `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
     case "hackernews":
@@ -30,9 +30,13 @@ export default function ShareButtons({ url, title }: { url: string; title: strin
   ];
 
   const copy = async () => {
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // Ignore clipboard failures in restricted contexts.
+    }
   };
 
   return (

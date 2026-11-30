@@ -1,7 +1,5 @@
-"use client";
-
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { motion } from "framer-motion";
 import { SocialIcon } from "@/components/SocialIcons";
 import { siteConfig, type Training } from "@/lib/data";
 
@@ -35,7 +33,10 @@ function TrainingIcon({ item }: { item: Training }) {
 
 function TrainingCard({ item, featured = false }: { item: Training; featured?: boolean }) {
   const isComingSoon = !item.url;
+  const primaryUrl = item.url ?? "";
+  const isInternalPrimary = primaryUrl.startsWith("/");
   const secondaryLink = !isComingSoon && item.caseStudyUrl ? item.caseStudyUrl : null;
+  const isInternalSecondary = Boolean(secondaryLink?.startsWith("/"));
   const secondaryCta = item.caseStudyCta ?? "Read the case study";
 
   return (
@@ -78,12 +79,14 @@ function TrainingCard({ item, featured = false }: { item: Training; featured?: b
         </div>
 
         <div className={featured ? "relative" : "relative flex h-full flex-col gap-5"}>
-          <div className="flex flex-wrap items-center gap-3">
-            {featured ? <TrainingIcon item={item} /> : null}
-            <span className="rounded-full border border-card-border bg-background/40 px-3 py-1 text-xs uppercase tracking-wider text-muted">
-              {featured ? "Featured AI training project" : item.category}
-            </span>
-          </div>
+          {featured ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <TrainingIcon item={item} />
+              <span className="rounded-full border border-card-border bg-background/40 px-3 py-1 text-xs uppercase tracking-wider text-muted">
+                Featured AI training project
+              </span>
+            </div>
+          ) : null}
 
           <div>
             <h3 className={`font-[family-name:var(--font-space-grotesk)] font-bold leading-tight ${featured ? "mt-5 text-3xl md:text-5xl" : "text-2xl"}`}>
@@ -110,9 +113,17 @@ function TrainingCard({ item, featured = false }: { item: Training; featured?: b
               <span className="inline-flex items-center gap-2 rounded-full border border-card-border px-4 py-2 text-sm font-medium text-muted">
                 Coming soon
               </span>
+            ) : isInternalPrimary ? (
+              <Link
+                href={primaryUrl}
+                className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
+              >
+                {item.cta}
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
             ) : (
               <a
-                href={item.url}
+                href={primaryUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
@@ -122,13 +133,25 @@ function TrainingCard({ item, featured = false }: { item: Training; featured?: b
               </a>
             )}
             {secondaryLink ? (
-              <a
-                href={secondaryLink}
-                className="inline-flex items-center gap-2 rounded-full border border-card-border px-4 py-2 text-sm font-medium text-foreground/80 transition-colors hover:border-foreground/50 hover:text-foreground"
-              >
-                {secondaryCta}
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
+              isInternalSecondary ? (
+                <Link
+                  href={secondaryLink}
+                  className="inline-flex items-center gap-2 rounded-full border border-card-border px-4 py-2 text-sm font-medium text-foreground/80 transition-colors hover:border-foreground/50 hover:text-foreground"
+                >
+                  {secondaryCta}
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              ) : (
+                <a
+                  href={secondaryLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-card-border px-4 py-2 text-sm font-medium text-foreground/80 transition-colors hover:border-foreground/50 hover:text-foreground"
+                >
+                  {secondaryCta}
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              )
             ) : null}
           </div>
         </div>
@@ -166,27 +189,16 @@ export default function TrainingSection({ items }: TrainingSectionProps) {
         </div>
 
         <div className="space-y-6">
-          <motion.div
-            initial={{ opacity: 1, y: 0 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5 }}
-          >
+          <div>
             <TrainingCard item={featuredItem} featured />
-          </motion.div>
+          </div>
 
           {supportingItems.length > 0 ? (
             <div className="grid gap-6 md:grid-cols-2">
-              {supportingItems.map((item, index) => (
-                <motion.div
-                  key={item.id}
-                  initial={{ opacity: 1, y: 0 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.5, delay: (index + 1) * 0.05 }}
-                >
+              {supportingItems.map((item) => (
+                <div key={item.id}>
                   <TrainingCard item={item} />
-                </motion.div>
+                </div>
               ))}
             </div>
           ) : null}

@@ -93,9 +93,35 @@ export function classifyRequest(headers: Headers): BotClassification {
   return { category: "human", botName: null, ua, accept };
 }
 
+function parseAcceptQuality(acceptHeader: string, targetMediaType: string): number {
+  let matchedQ = -1;
+  for (const rawRange of acceptHeader.split(",")) {
+    const parts = rawRange.trim().split(";").map((s) => s.trim());
+    const mediaType = (parts[0] ?? "").toLowerCase();
+    if (mediaType !== targetMediaType) continue;
+
+    let q = 1;
+    for (const param of parts.slice(1)) {
+      const [key, val] = param.split("=").map((s) => s.trim().toLowerCase());
+      if (key === "q" && val !== undefined) {
+        const parsed = Number.parseFloat(val);
+        q = Number.isFinite(parsed) ? Math.max(0, Math.min(1, parsed)) : 0;
+      }
+    }
+    if (q > matchedQ) {
+      matchedQ = q;
+    }
+  }
+  return matchedQ;
+}
+
 export function acceptsMarkdown(headers: Headers): boolean {
-  const accept = (headers.get("accept") ?? "").toLowerCase();
-  return accept.includes("text/markdown");
+  const accept = headers.get("accept") ?? "";
+  if (!accept) return false;
+  const markdownQ = parseAcceptQuality(accept, "text/markdown");
+  if (markdownQ <= 0) return false;
+  const htmlQ = parseAcceptQuality(accept, "text/html");
+  return markdownQ >= htmlQ;
 }
 
 export function wantsMarkdown(headers: Headers): {
@@ -104,6 +130,15 @@ export function wantsMarkdown(headers: Headers): {
   classification: BotClassification;
 } {
   const classification = classifyRequest(headers);
+
+  // Enforce traditional search-engine HTML guard before Accept/UA negotiation.
+  if (classification.category === "search_engine") {
+    return {
+      serveMarkdown: false,
+      trigger: "html",
+      classification,
+    };
+  }
 
   if (acceptsMarkdown(headers)) {
     return {
