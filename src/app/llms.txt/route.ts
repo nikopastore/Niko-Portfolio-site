@@ -9,7 +9,7 @@ export async function GET() {
   const lines = [
     "# Niko Pastore",
     "",
-    "Data engineer and AI product builder writing high-intent field notes on AI agents, data engineering, automation, and production software.",
+    siteConfig.description,
     "",
     "## Markdown Mirror & Content Negotiation",
     "- Every core portfolio and blog route supports `Accept: text/markdown` content negotiation.",

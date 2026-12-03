@@ -1,7 +1,16 @@
+const currentJob = {
+  role: "Principal Full Stack AI Engineer",
+  company: "Riot Hospitality Group",
+};
+
 export const siteConfig = {
   name: "Niko Pastore",
   email: "nikopastore@gmail.com",
-  role: "DATA ENGINEER & AI PRODUCT BUILDER",
+  role: currentJob.role,
+  employer: currentJob.company,
+  intro: `I’m the ${currentJob.role} at ${currentJob.company}.`,
+  bio: "I build software for guests booking tables and buying event passes, and for the venue teams behind those experiences. I founded ScalePilot Labs, built Snowflake pipelines at Routeware, and hold an M.S. in Data Science from UC San Diego.",
+  description: `Niko Pastore, ${currentJob.role} at ${currentJob.company}, builds guest booking software and workflow automation. Explore his projects and engineering notes.`,
   location: "PHOENIX, ARIZONA",
   linkedin: "https://www.linkedin.com/in/nikopastore/",
   github: "https://github.com/nikopastore",
@@ -175,6 +184,16 @@ export interface Experience {
 }
 
 export const experiences: Experience[] = [
+  {
+    ...currentJob,
+    years: "2026 - Present",
+    type: "work",
+    highlights: [
+      "Build booking and event ticketing tools for hospitality guests, including table reservations, deposits, and event passes.",
+      "Automate donation intake and build digital shift checklists for venue teams.",
+      "Evaluate AI models for reading measurements from images and compare their outputs to check accuracy.",
+    ],
+  },
   {
     company: "ScalePilot Labs",
     role: "Founder & Technical Lead",

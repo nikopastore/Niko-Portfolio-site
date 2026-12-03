@@ -23,13 +23,11 @@ export default function Experience({ experiences, education }: ExperienceProps) 
                   </span>
                   <span className="text-muted">{item.role}</span>
                   {item.highlights && (
-                    <div className="mt-2 space-y-1">
-                      {item.highlights.map((h, i) => (
-                        <span key={i} className="text-sm text-muted/70 block">
-                          • {h}
-                        </span>
+                    <ul className="mt-2 max-w-prose list-disc space-y-1 pl-5 text-base text-foreground/85">
+                      {item.highlights.map((highlight) => (
+                        <li key={highlight}>{highlight}</li>
                       ))}
-                    </div>
+                    </ul>
                   )}
                   {item.techStack && item.techStack.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-2">
