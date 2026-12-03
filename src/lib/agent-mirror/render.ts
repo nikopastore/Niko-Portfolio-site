@@ -186,11 +186,11 @@ export async function renderHomeMarkdown(): Promise<string> {
   );
 
   const lines: string[] = [
-    `# ${siteConfig.name} — Data Engineer & AI Product Builder`,
+    `# ${siteConfig.name} — ${siteConfig.role}`,
     "",
     `> ${siteConfig.role} · ${siteConfig.location}`,
     "",
-    "Hi, I'm Niko — a data engineer who builds AI products that actually ship. Former Data Engineer at Routeware, where I built Snowflake warehouses and ETL pipelines. Founder of ScalePilot Labs, shipping AI-powered SaaS products. M.S. in Data Science from UC San Diego.",
+    `${siteConfig.intro} ${siteConfig.bio}`,
     "",
     `- Canonical HTML: ${siteConfig.url}`,
     `- Markdown Mirror: ${siteConfig.url}/index.md`,

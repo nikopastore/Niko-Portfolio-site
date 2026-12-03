@@ -27,11 +27,12 @@ const spaceMono = Space_Mono({
   display: "swap",
 });
 
+const profileTitle = `${siteConfig.name} | ${siteConfig.role}`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: "Niko Pastore | Data Engineer & AI Product Builder",
-  description:
-    "Portfolio and high-intent field notes from Niko Pastore on data engineering, AI agents, automation, and production software.",
+  title: profileTitle,
+  description: siteConfig.description,
   keywords: [
     "Data Engineer",
     "AI Agents",
@@ -51,9 +52,8 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Niko Pastore | Data Engineer & AI Product Builder",
-    description:
-      "Portfolio and high-intent field notes on data engineering, AI agents, automation, and production software.",
+    title: profileTitle,
+    description: siteConfig.description,
     url: siteConfig.url,
     siteName: "Niko Pastore",
     type: "website",
@@ -61,9 +61,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     creator: "@nikopastore",
-    title: "Niko Pastore | Data Engineer & AI Product Builder",
-    description:
-      "Portfolio and high-intent field notes on data engineering, AI agents, automation, and production software.",
+    title: profileTitle,
+    description: siteConfig.description,
   },
 };
 

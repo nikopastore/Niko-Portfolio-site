@@ -35,7 +35,7 @@ export default function Header() {
           <Link href="/" className="flex flex-col items-start lg:items-center text-left lg:text-center">
             <div className="flex items-center gap-2">
               <ArrowUpRight className="w-4 h-4 text-foreground" />
-              <span className="text-sm font-medium tracking-wide">
+              <span className="text-sm font-medium tracking-wide uppercase">
                 {siteConfig.role}
               </span>
             </div>

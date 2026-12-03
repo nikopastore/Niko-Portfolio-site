@@ -1,18 +1,13 @@
 import { siteConfig } from "@/lib/data";
 
-/**
- * Person JSON-LD for the homepage. Identity fields are aligned with
- * /llms.txt (Niko Pastore, data engineer & AI product builder) and the
- * social links exposed there (LinkedIn, X, GitHub).
- */
 export function PersonJsonLd() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
     name: siteConfig.name,
-    jobTitle: "Data Engineer & AI Product Builder",
-    description:
-      "Data engineer and AI product builder writing high-intent field notes on AI agents, data engineering, automation, and production software.",
+    jobTitle: siteConfig.role,
+    worksFor: { "@type": "Organization", name: siteConfig.employer },
+    description: siteConfig.description,
     url: siteConfig.url,
     sameAs: [siteConfig.linkedin, siteConfig.twitter, siteConfig.github],
   };

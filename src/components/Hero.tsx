@@ -42,14 +42,10 @@ export default function Hero() {
         <div className="flex flex-col">
           <div className="w-full h-3 bg-yellow-400 rounded-sm mb-6" />
           <h2 className="font-[family-name:var(--font-space-grotesk)] text-2xl md:text-3xl font-bold leading-tight tracking-tight">
-            Hi, I&apos;m Niko — a data engineer who builds AI products that actually ship
+            {siteConfig.intro}
           </h2>
           <div className="text-muted text-base md:text-lg leading-relaxed mt-4">
-            <p>
-              Former Data Engineer at Routeware, where I built Snowflake warehouses and ETL pipelines.
-              Founder of ScalePilot Labs, shipping AI-powered SaaS products.
-              M.S. in Data Science from UC San Diego.
-            </p>
+            <p>{siteConfig.bio}</p>
           </div>
         </div>
 

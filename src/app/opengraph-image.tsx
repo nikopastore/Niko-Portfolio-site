@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
+import { siteConfig } from "@/lib/data";
 
-export const alt = "Niko Pastore | Data Engineer & AI Product Builder";
+export const alt = `${siteConfig.name} | ${siteConfig.role}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -43,7 +44,7 @@ export default function OpenGraphImage() {
               color: "#8f8f8f",
             }}
           >
-            DATA ENGINEER &amp; AI PRODUCT BUILDER
+            {siteConfig.role.toUpperCase()}
           </div>
         </div>
 
@@ -74,7 +75,7 @@ export default function OpenGraphImage() {
               lineHeight: 1.35,
             }}
           >
-            Building data pipelines, AI agents, and production software.
+            {siteConfig.employer}
           </div>
         </div>
 
