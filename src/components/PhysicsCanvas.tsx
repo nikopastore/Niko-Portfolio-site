@@ -15,9 +15,9 @@ interface PhysicsTag {
 const PHYSICS_TAGS: PhysicsTag[] = [
   { id: "tag-1", text: "DATA ENGINEERING", width: 340, height: 60 },
   { id: "tag-2", text: "LLM ORCHESTRATION / RAG", width: 480, height: 60 },
-  { id: "tag-3", text: "FULL STACK", width: 230, height: 60 },
+  { id: "tag-3", text: "FORWARD DEPLOYED", width: 340, height: 60 },
   { id: "tag-4", text: "PYTHON", width: 170, height: 60 },
-  { id: "tag-5", text: "CLOUD ARCHITECTURE", width: 380, height: 60 },
+  { id: "tag-5", text: "AI MODEL TUNING", width: 330, height: 60 },
   { id: "tag-6", text: "REACT / NEXT.JS", width: 300, height: 60 },
   { id: "circle-1", text: "✱", width: 65, height: 65, isCircle: true, icon: "asterisk" },
   { id: "circle-2", text: "→", width: 65, height: 65, isCircle: true, icon: "arrow" },
