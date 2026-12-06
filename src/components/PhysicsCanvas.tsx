@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useCallback, useSyncExternalStore } from "react";
+import { useEffect, useRef, useCallback } from "react";
 import Matter from "matter-js";
 
 interface PhysicsTag {
@@ -15,9 +15,9 @@ interface PhysicsTag {
 const PHYSICS_TAGS: PhysicsTag[] = [
   { id: "tag-1", text: "DATA ENGINEERING", width: 340, height: 60 },
   { id: "tag-2", text: "LLM ORCHESTRATION / RAG", width: 480, height: 60 },
-  { id: "tag-3", text: "FULL STACK", width: 230, height: 60 },
+  { id: "tag-3", text: "FORWARD DEPLOYED", width: 340, height: 60 },
   { id: "tag-4", text: "PYTHON", width: 170, height: 60 },
-  { id: "tag-5", text: "CLOUD ARCHITECTURE", width: 380, height: 60 },
+  { id: "tag-5", text: "AI MODEL TUNING", width: 330, height: 60 },
   { id: "tag-6", text: "REACT / NEXT.JS", width: 300, height: 60 },
   { id: "circle-1", text: "✱", width: 65, height: 65, isCircle: true, icon: "asterisk" },
   { id: "circle-2", text: "→", width: 65, height: 65, isCircle: true, icon: "arrow" },
@@ -30,18 +30,6 @@ interface MatterMouseWithWheel extends Matter.Mouse {
 const PHYSICS_TAGS_MAP = new Map(PHYSICS_TAGS.map((tag) => [tag.id, tag]));
 const SKILL_PILLS = PHYSICS_TAGS.filter((t) => !t.isCircle);
 
-const emptySubscribe = () => () => {};
-
-function subscribeReducedMotion(callback: () => void) {
-  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
-}
-
-function getReducedMotionSnapshot() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 export default function PhysicsCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -50,13 +38,6 @@ export default function PhysicsCanvas() {
   const runnerRef = useRef<Matter.Runner | null>(null);
   const runnerActiveRef = useRef(false);
   const spawnTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
-
-  const isClient = useSyncExternalStore(emptySubscribe, () => true, () => false);
-  const reducedMotion = useSyncExternalStore(
-    subscribeReducedMotion,
-    getReducedMotionSnapshot,
-    () => false
-  );
 
   const themeColorsRef = useRef({
     strokeColor: "rgba(255,255,255,0.8)",
@@ -125,7 +106,9 @@ export default function PhysicsCanvas() {
         height,
         wireframes: false,
         background: "transparent",
-        pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+        // Keep this at 1. Matter parses data-pixel-ratio with parseInt, so a
+        // fractional device ratio becomes 0 and dragging misses the pills.
+        pixelRatio: 1,
       },
     });
     renderRef.current = render;
@@ -317,31 +300,45 @@ export default function PhysicsCanvas() {
   }, [updateThemeColors]);
 
   useEffect(() => {
-    if (!isClient || reducedMotion) return;
+    const start = () => {
+      const container = containerRef.current;
+      if (!container || container.offsetWidth <= 0 || container.offsetHeight <= 0) return;
+      cleanup();
+      initPhysics();
+    };
 
-    initPhysics();
+    start();
 
     let resizeTimeout: ReturnType<typeof setTimeout>;
     const debouncedResize = () => {
       clearTimeout(resizeTimeout);
-      resizeTimeout = setTimeout(() => {
-        cleanup();
-        initPhysics();
-      }, 250);
+      resizeTimeout = setTimeout(start, 250);
     };
 
     window.addEventListener("resize", debouncedResize);
 
     const container = containerRef.current;
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" && container
+        ? new ResizeObserver(() => {
+            if (!engineRef.current && container.offsetWidth > 0 && container.offsetHeight > 0) {
+              start();
+            }
+          })
+        : null;
+    if (resizeObserver && container) resizeObserver.observe(container);
+
     const observer =
       typeof IntersectionObserver !== "undefined" && container
         ? new IntersectionObserver(
             ([entry]) => {
               if (!runnerRef.current || !engineRef.current) return;
-              if (entry.isIntersecting && !runnerActiveRef.current) {
+              const rect = entry.boundingClientRect;
+              const onScreen = rect.bottom > 0 && rect.top < (window.innerHeight || rect.height);
+              if ((entry.isIntersecting || onScreen) && !runnerActiveRef.current) {
                 Matter.Runner.run(runnerRef.current, engineRef.current);
                 runnerActiveRef.current = true;
-              } else if (!entry.isIntersecting && runnerActiveRef.current) {
+              } else if (!onScreen && runnerActiveRef.current) {
                 Matter.Runner.stop(runnerRef.current);
                 runnerActiveRef.current = false;
               }
@@ -357,31 +354,11 @@ export default function PhysicsCanvas() {
     return () => {
       clearTimeout(resizeTimeout);
       window.removeEventListener("resize", debouncedResize);
+      resizeObserver?.disconnect();
       observer?.disconnect();
       cleanup();
     };
-  }, [isClient, reducedMotion, initPhysics, cleanup]);
-
-  if (!isClient || reducedMotion) {
-    return (
-      <div
-        role="region"
-        aria-label="Interactive skills showcase"
-        className="w-full h-[500px] flex items-center justify-center"
-      >
-        <div className="flex flex-wrap gap-3 justify-center max-w-4xl px-6">
-          {SKILL_PILLS.map((tag) => (
-            <span
-              key={tag.id}
-              className="px-6 py-3 rounded-full border border-foreground/20 text-sm font-medium"
-            >
-              {tag.text}
-            </span>
-          ))}
-        </div>
-      </div>
-    );
-  }
+  }, [initPhysics, cleanup]);
 
   return (
     <div

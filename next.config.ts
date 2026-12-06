@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Keep tracing and Turbopack scoped to this checkout when a parent folder
   // contains another lockfile (common in local multi-project workspaces).
+  // 127.0.0.1 is a different origin from localhost in Next's dev guard, which
+  // blocks the client bundle and leaves the hero on its static SSR pills.
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
   outputFileTracingRoot: process.cwd(),
   turbopack: {
     root: process.cwd(),
