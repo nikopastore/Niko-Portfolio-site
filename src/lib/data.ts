@@ -52,6 +52,23 @@ export interface App {
 
 export const projects: Project[] = [
   {
+    id: "agent-foundry",
+    name: "Agent Foundry",
+    category: "AI Tooling / Open Source",
+    description:
+      "An open-source operating kit for directing multiple AI coding agents from one verified workflow. Combines a 40-line core ruleset, 24 modular skills, risk-tiered push/merge gates, blocking safety hooks, and an interactive /setup tuning session that adapts to each developer's memory system and model subscriptions.",
+    techHighlights: [
+      "Interactive /setup session configures Obsidian, Logseq, Notion, or git-only memory and multi-model routing",
+      "Risk-tiered (T0-T3) push/merge gates, blinded PR reviews, secret scanning, and test-integrity checks",
+      "Zero-dependency Python scripts with 530+ automated unit tests and blocking PreToolUse/Stop hooks",
+      "Clean separation between generic kit and private FOUNDRY_OVERLAY config",
+    ],
+    skills: ["Python", "AI Agents", "Workflow Automation", "GitHub CLI", "Security Hooks", "Open Source"],
+    image: "/screenshots/agentfoundry.png",
+    url: "https://github.com/nikopastore/agent-foundry",
+    metrics: "24 workflow skills, 530+ tests, MIT open source",
+  },
+  {
     id: "agent-memory-site",
     name: "Agent Memory Site",
     category: "AI Tooling / Open Source",
