@@ -1,0 +1,72 @@
+---
+title: "Agent Foundry: An Open-Source Kit for Directing Multiple AI Coding Agents"
+description: "I open-sourced a lightweight engineering kit for running Claude Code, Codex, Cursor, OpenCode, and Antigravity together: a 40-line core file, 24 modular skills, T0-T3 risk gates, blocking safety hooks, and an interactive /setup tuning session."
+publishedAt: "2026-12-05"
+tags: ["open-source", "ai-agents", "claude-code", "codex", "workflow-automation", "developer-tools"]
+category: "Project case study"
+image: "/screenshots/agentfoundry.png"
+keyTakeaways:
+  - "Agent Foundry separates a generic, shareable engineering kit (core rules, 24 skills, verification gates) from your private $FOUNDRY_OVERLAY config."
+  - "An interactive /setup session auto-detects installed agent CLIs and configures your memory backend (Obsidian, Logseq, Notion, or git-only), multi-model routing, and T3 risk boundaries in one pass."
+  - "Machine-checked gates (verify.py, secrets_guard.py, test_integrity.py, dep_check.py, and PreToolUse/Stop hooks) enforce invariants before any commit, push, or merge."
+faq:
+  - question: "How does the /setup session adapt Agent Foundry to different memory tools and model subscriptions?"
+    answer: "Running /setup inspects installed CLIs like claude, codex, cursor, opencode, gemini, and gh first, then asks a bounded 8-question interview covering your Obsidian/Logseq/Notion/git-only vault path, author-vs-reviewer model split, repo verify commands, T3 paths, and teammate exclusions before generating $FOUNDRY_OVERLAY."
+  - question: "How do risk tiers T0-T3 work in Agent Foundry?"
+    answer: "Low-risk changes (T0-T1) auto-flow through verification and CI, two-way feature work (T2) gets independent cross-model review and verification, and high-risk changes touching billing, auth, migrations, or infra (T3) fail closed until explicit owner approval on the exact commit SHA."
+  - question: "Why keep FOUNDRY_OVERLAY outside the repository?"
+    answer: "Your repositories, verify commands, high-risk protected paths, and teammate handles belong to your local workflow, not a shared template. Isolating them in $FOUNDRY_OVERLAY keeps the core kit clean, portable across machines, and safe to share."
+---
+
+**TL;DR**: I open-sourced [**Agent Foundry**](https://github.com/nikopastore/agent-foundry) — a small, verified operating kit for one engineer directing multiple AI coding agents. It ships with a 40-line core ruleset, 24 modular workflow skills, risk-tiered (`T0`–`T3`) push/merge gates, blocking `PreToolUse` and `Stop` hooks, **530+ zero-dependency Python tests**, and an interactive `/setup` tuning session so anyone can clone it and hand it straight to their coding agent.
+
+![Agent Foundry — Plan, T0-T3 Gates, Verify, and Ship workflow](/screenshots/agentfoundry.png)
+
+## The problem
+
+Once you start running multiple AI coding agents in parallel — mixing Claude Code, Codex, Cursor, OpenCode, or Antigravity across different tickets — three things break fast:
+
+1. **Prompt bloat:** Every session loads pages of project rules it does not need, burning context before reading a single file.
+2. **Self-grading authors:** The same agent that writes a change also summarizes why it passes, skipping edge cases or deleting a failing test to make CI green.
+3. **Unsafe defaults:** Without machine-enforced gates, one careless command can leak secrets, rewrite shared history, touch a teammate's open branch, or force changes into sensitive auth, billing, or migration paths.
+
+I wanted a compact kit where **verification is the product**: minimal prose in context, strict boundaries enforced by deterministic scripts and hooks, and clean separation between author and independent reviewer.
+
+## How Agent Foundry is structured
+
+Everything an agent loads stays deliberately small and auditable:
+
+- **`core/FACTORY-CORE.md` (≤ 40 lines) & `core/tiers.md`:** The only shared files every agent loads, plus the `T0`–`T3` risk scale.
+- **`skills/` (24 modular workflow skills):** An agent loads only the single skill for its current step (`/intake`, `/grill-me`, `/feature`, `/bugfix`, `/arena`, `/review-pr`, `/no-comments`, `/subtraction-lens`, `/release`, `/weekly-factory-review`, `/garden`, `/harness-audit`, and `/setup`).
+- **Zero-dependency Python gates & hooks:**
+  - `scripts/foundry_gate.py`, `scripts/ship_pr.py`, and `scripts/land_pr.py` enforce claims, protected paths, exact-head CI, and independent review logs (`author != reviewer`).
+  - `scripts/secrets_guard.py`, `scripts/test_integrity.py`, and `scripts/dep_check.py` block accidental secret commits, weakened/deleted tests, and unpinned dependencies.
+  - `hooks/block-red-alert.py` (`PreToolUse`) and `hooks/stop-verify.py` (`Stop`) prevent dangerous shell/file actions and run `verify.py` before an agent finishes a turn.
+- **`$FOUNDRY_OVERLAY` isolation:** Organization repos, verify commands, protected paths, issue trackers, and model routing tables live in a private folder pointed to by `FOUNDRY_OVERLAY` — never inside the public kit.
+
+## The `/setup` initial tuning session
+
+Generic dotfiles break when everyone has different tools, subscriptions, and note systems. Instead of expecting users to hand-edit a dozen config files, `AGENTS.md` and `CLAUDE.md` check whether `FOUNDRY_OVERLAY` is configured. When it is missing, the agent automatically runs `/setup`:
+
+1. **Auto-detect first:** `python3 scripts/init_overlay.py --detect --json` scans what is already installed (`claude`, `codex`, `cursor`, `opencode`, `gemini`, `gh`, Obsidian vaults) so the agent never asks questions the machine already answered.
+2. **One bounded 8-question interview:** The agent asks concise numbered questions covering:
+   - Where to store private `$FOUNDRY_OVERLAY` state
+   - Which model subscriptions you have and which handles Planning, `T3`, `T1`/`T2`, and independent Review
+   - Your durable memory backend (**Obsidian**, **Logseq**, **Notion** MCP, or **git-only**) and sync policy
+   - Repositories, verify commands, `tier3` risk paths, teammate `--exclude-author` handles, auto-merge vs. manual preferences, and optional scheduled workflows
+3. **Scaffold & wire up:** Runs `init_overlay.py` to generate your private overlay, populates your config templates, outputs resolved hook settings (`--print-hooks`), links all 24 skills across Claude, Codex, Cursor, and Antigravity (`install_skills.py`), and verifies everything with `verify.py`.
+
+## Quick start
+
+Clone [nikopastore/agent-foundry](https://github.com/nikopastore/agent-foundry) (MIT licensed) and paste this into your coding agent inside the repo:
+
+> Read `AGENTS.md` and run `/setup` to inspect my machine, ask me about my memory system and coding agent subscriptions, scaffold my private `FOUNDRY_OVERLAY`, and install the skills.
+
+Or run the CLI directly:
+
+```sh
+python3 scripts/init_overlay.py --overlay ~/.config/foundry-overlay
+export FOUNDRY_OVERLAY=~/.config/foundry-overlay
+python3 scripts/install_skills.py
+python3 scripts/init_overlay.py --print-hooks
+```
